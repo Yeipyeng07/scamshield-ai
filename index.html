@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scam & Fraud Checker 🔎</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+      animation: fadeIn 0.6s ease-in;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.95;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .checker-section {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      animation: slideUp 0.6s ease-out;
+    }
+
+    .checker-section h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    textarea,
+    select,
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+
+    textarea:focus,
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-check:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-check:active {
+      transform: translateY(0);
+    }
+
+    .btn-clear {
+      background: #f0f0f0;
+      color: #555;
+    }
+
+    .btn-clear:hover {
+      background: #e0e0e0;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .spinner {
+      border: 3px solid #f0f0f0;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .results-section {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      animation: slideUp 0.6s ease-out;
+    }
+
+    .results-section h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #999;
+      padding: 40px 20px;
+    }
+
+    .result-card {
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: all 0.3s;
+    }
+
+    .result-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .risk-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .risk-critical {
+      background: #ff4757;
+      color: white;
+    }
+
+    .risk-high {
+      background: #ffa502;
+      color: white;
+    }
+
+    .risk-medium {
+      background: #ffd93d;
+      color: #333;
+    }
+
+    .risk-low {
+      background: #2ed573;
+      color: white;
+    }
+
+    .confidence-meter {
+      margin: 15px 0;
+    }
+
+    .confidence-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.5s ease-out;
+    }
+
+    .red-flags {
+      margin-top: 15px;
+    }
+
+    .red-flags h4 {
+      color: #333;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .flags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .flag-tag {
+      background: #ffe0e0;
+      color: #c41e3a;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      border: 1px solid #ffb3b3;
+    }
+
+    .matched-patterns {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .patterns-list {
+      list-style: none;
+    }
+
+    .patterns-list li {
+      padding: 8px;
+      background: #f9f9f9;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #555;
+      border-left: 3px solid #ffa502;
+      padding-left: 12px;
+    }
+
+    .report-section {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .report-section h4 {
+      color: #333;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .report-textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      resize: vertical;
+      min-height: 70px;
+      font-family: inherit;
+    }
+
+    .report-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-report {
+      flex: 1;
+      padding: 8px 16px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .btn-report:hover {
+      background: #764ba2;
+      transform: translateY(-1px);
+    }
+
+    .btn-report:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .sidebar {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      height: fit-content;
+      animation: slideUp 0.6s ease-out 0.1s backwards;
+    }
+
+    .sidebar h3 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+    }
+
+    .stat-item {
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .stat-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      color: #999;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      color: #667eea;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .database-section {
+      margin-top: 40px;
+    }
+
+    .database-section h2 {
+      color: white;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .database-container {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      animation: slideUp 0.6s ease-out 0.2s backwards;
+    }
+
+    .search-box {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-box input {
+      flex: 1;
+    }
+
+    .search-box button {
+      padding: 12px 24px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .search-box button:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .pagination button {
+      padding: 8px 16px;
+      background: #f0f0f0;
+      color: #555;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: #667eea;
+      color: white;
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .success-message {
+      background: #2ed573;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    .alert-error {
+      background: #ff4757;
+      color: white;
+    }
+
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.5rem;
+      }
+
+      .checker-section,
+      .results-section,
+      .sidebar,
+      .database-container {
+        padding: 20px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      .search-box {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔎 Scam & Fraud Checker</h1>
+      <p>Paste a message, website, or email to check if it's a scam</p>
+    </header>
+
+    <div class="main-content">
+      <div class="checker-section">
+        <h2>🔍 Check Content</h2>
+        
+        <div class="form-group">
+          <label for="contentType">Content Type</label>
+          <select id="contentType">
+            <option value="message">Message / SMS</option>
+            <option value="email">Email</option>
+            <option value="website">Website / URL</option>
+            <option value="text">General Text</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="contentInput">Paste Content Here</label>
+          <textarea id="contentInput" placeholder="Paste the message, email, website URL, or any suspicious content you want to check..."></textarea>
+        </div>
+
+        <div class="button-group">
+          <button class="btn-check" onclick="checkScam()">Check for Scam</button>
+          <button class="btn-clear" onclick="clearForm()">Clear</button>
+        </div>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Analyzing content...</p>
+        </div>
+      </div>
+
+      <div class="results-section">
+        <h2>📊 Results</h2>
+        <div id="results" class="no-results">
+          Enter content above and click "Check for Scam" to see results
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="sidebar">
+        <h3>📈 Statistics</h3>
+        <div class="stat-item">
+          <div class="stat-label">Total Analyzed</div>
+          <div class="stat-value" id="totalAnalyzed">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Community Reports</div>
+          <div class="stat-value" id="totalReports">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Critical Threats</div>
+          <div class="stat-value" id="criticalCount">0</div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <h3>⚠️ Common Scam Types</h3>
+        <ul style="list-style: none; color: #555; font-size: 0.9rem;">
+          <li style="margin-bottom: 12px;">🎣 <strong>Phishing</strong> - Fake login pages</li>
+          <li style="margin-bottom: 12px;">⏰ <strong>Urgency Scams</strong> - Artificial urgency</li>
+          <li style="margin-bottom: 12px;">🎁 <strong>Prize Scams</strong> - Fake rewards</li>
+          <li style="margin-bottom: 12px;">💳 <strong>Payment Scams</strong> - Payment requests</li>
+          <li style="margin-bottom: 12px;">💰 <strong>Money Transfer</strong> - Wire transfers</li>
+          <li style="margin-bottom: 12px;">🔐 <strong>Account Takeover</strong> - Account threats</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="database-section">
+      <h2>🗄️ Fraud Database</h2>
+      <div class="database-container">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search fraud database...">
+          <button onclick="searchDatabase()">Search</button>
+        </div>
+
+        <div id="databaseResults"></div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.location.origin.includes('localhost') 
+      ? 'http://localhost:3000' 
+      : '/api';
+
+    let currentPage = 0;
+    const pageSize = 10;
+    let currentSearch = '';
+
+    async function checkScam() {
+      const content = document.getElementById('contentInput').value.trim();
+      const contentType = document.getElementById('contentType').value;
+
+      if (!content) {
+        alert('Please enter content to check');
+        return;
+      }
+
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('results').innerHTML = '';
+
+      try {
+        const response = await fetch(`${API_URL}/api/check-scam`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content, contentType })
+        });
+
+        if (!response.ok) throw new Error('Failed to check scam');
+
+        const data = await response.json();
+        displayResults(data);
+        loadStats();
+      } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('results').innerHTML = `<div class="alert alert-error">Error analyzing content. Please try again.</div>`;
+      } finally {
+        document.getElementById('loading').style.display = 'none';
+      }
+    }
+
+    function displayResults(result) {
+      const riskClass = `risk-${result.riskLevel.toLowerCase()}`;
+      
+      let html = `
+        <div class="result-card">
+          <div class="risk-badge ${riskClass}">
+            Risk Level: ${result.riskLevel.toUpperCase()}
+          </div>
+          
+          <div class="confidence-meter">
+            <div class="confidence-label">
+              <span>Detection Confidence</span>
+              <span>${result.confidence}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${result.confidence}%"></div>
+            </div>
+          </div>
+      `;
+
+      if (result.redFlags && result.redFlags.length > 0) {
+        html += `
+          <div class="red-flags">
+            <h4>🚩 Red Flags Detected:</h4>
+            <div class="flags-list">
+              ${result.redFlags.map(flag => `<span class="flag-tag">${flag}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (result.matchedPatterns && result.matchedPatterns.length > 0) {
+        html += `
+          <div class="matched-patterns">
+            <h4>🔴 Matched Known Scam Patterns:</h4>
+            <ul class="patterns-list">
+              ${result.matchedPatterns.map(p => 
+                `<li><strong>${p.category}</strong> (${p.severity}) - ${p.pattern}</li>`
+              ).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="report-section">
+          <h4>📝 Report This Content</h4>
+          <textarea class="report-textarea" id="reportText" placeholder="Share additional details about this scam..."></textarea>
+          <div class="report-buttons">
+            <select id="reportType" style="flex: 0.5;">
+              <option value="scam">Confirmed Scam</option>
+              <option value="phishing">Phishing</option>
+              <option value="malware">Malware</option>
+              <option value="spam">Spam</option>
+              <option value="other">Other</option>
+            </select>
+            <button class="btn-report" onclick="submitReport(${result.id})">Submit Report</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('results').innerHTML = html;
+    }
+
+    async function submitReport(recordId) {
+      const reportText = document.getElementById('reportText').value.trim();
+      const reportType = document.getElementById('reportType').value;
+
+      if (!reportText) {
+        alert('Please enter report details');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/api/report-fraud`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fraudRecordId: recordId, reportText, reportType })
+        });
+
+        if (!response.ok) throw new Error('Failed to submit report');
+
+        alert('Thank you! Your report has been submitted successfully.');
+        document.getElementById('reportText').value = '';
+        loadStats();
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to submit report. Please try again.');
+      }
+    }
+
+    async function searchDatabase() {
+      currentPage = 0;
+      currentSearch = document.getElementById('searchInput').value.trim();
+      await loadDatabaseResults();
+    }
+
+    async function loadDatabaseResults() {
+      const params = new URLSearchParams({
+        search: currentSearch,
+        limit: pageSize,
+        offset: currentPage * pageSize
+      });
+
+      try {
+        const response = await fetch(`${API_URL}/api/fraud-database?${params}`);
+        if (!response.ok) throw new Error('Failed to load database');
+
+        const data = await response.json();
+        displayDatabaseResults(data);
+      } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('databaseResults').innerHTML = '<div class="alert alert-error">Failed to load database</div>';
+      }
+    }
+
+    function displayDatabaseResults(data) {
+      if (data.records.length === 0) {
+        document.getElementById('databaseResults').innerHTML = '<div class="no-results">No records found</div>';
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+
+      let html = '';
+      data.records.forEach(record => {
+        html += `
+          <div class="result-card">
+            <div class="risk-badge risk-${record.risk_level.toLowerCase()}">
+              ${record.risk_level.toUpperCase()} - ${record.confidence}% confidence
+            </div>
+            <p><strong>Type:</strong> ${record.content_type}</p>
+            <p><strong>Content:</strong> ${record.content.substring(0, 100)}...</p>
+            ${record.red_flags ? `<p><strong>Flags:</strong> ${JSON.parse(record.red_flags).join(', ')}</p>` : ''}
+            <p style="color: #999; font-size: 0.85rem; margin-top: 10px;">
+              ${new Date(record.created_at).toLocaleDateString()}
+            </p>
+          </div>
+        `;
+      });
+
+      document.getElementById('databaseResults').innerHTML = html;
+
+      // Pagination
+      const totalPages = Math.ceil(data.total / pageSize);
+      let paginationHtml = '';
+
+      if (currentPage > 0) {
+        paginationHtml += `<button onclick="previousPage()">← Previous</button>`;
+      }
+
+      paginationHtml += `<span style="padding: 8px 16px; color: #555;">Page ${currentPage + 1} of ${totalPages}</span>`;
+
+      if (currentPage < totalPages - 1) {
+        paginationHtml += `<button onclick="nextPage(${totalPages})">Next →</button>`;
+      }
+
+      document.getElementById('pagination').innerHTML = paginationHtml;
+    }
+
+    function previousPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        loadDatabaseResults();
+      }
+    }
+
+    function nextPage(totalPages) {
+      if (currentPage < totalPages - 1) {
+        currentPage++;
+        loadDatabaseResults();
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const response = await fetch(`${API_URL}/api/stats`);
+        if (!response.ok) throw new Error('Failed to load stats');
+
+        const data = await response.json();
+        document.getElementById('totalAnalyzed').textContent = data.totalAnalyzed;
+        document.getElementById('totalReports').textContent = data.totalReports;
+        
+        const critical = data.riskLevelBreakdown?.find(r => r.risk_level === 'critical');
+        document.getElementById('criticalCount').textContent = critical?.count || 0;
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    function clearForm() {
+      document.getElementById('contentInput').value = '';
+      document.getElementById('contentType').value = 'message';
+      document.getElementById('results').innerHTML = 'Enter content above and click "Check for Scam" to see results';
+    }
+
+    // Load stats on page load
+    window.addEventListener('load', loadStats);
+  </script>
+</body>
+</html>
